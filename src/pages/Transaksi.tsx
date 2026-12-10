@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Plus, Search } from 'lucide-react';
+import { Inbox, Plus, Search } from 'lucide-react';
 import { useFinance } from '../lib/store';
 import { sortTx, totals, txInMonth } from '../lib/stats';
 import { dateLabel, monthKey, rupiah } from '../lib/format';
@@ -56,7 +56,7 @@ export function Transaksi() {
         <div><div className="k">Keluar</div><div className="v num">{rupiah(sum.expense)}</div></div>
         <div><div className="k">Selisih</div><div className={`v num ${sum.net < 0 ? 'expense' : ''}`}>{rupiah(sum.net)}</div></div>
       </div>
-      {groups.length === 0 && <Empty text="Tidak ada transaksi di bulan ini." />}
+      {groups.length === 0 && <Empty icon={Inbox} title="Kosong" text={q ? 'Tidak ada yang cocok dengan pencarian.' : 'Belum ada transaksi di bulan ini.'} />}
       {groups.map((g) => (
         <section key={g.date}>
           <div className="day-head">

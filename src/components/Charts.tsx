@@ -2,8 +2,8 @@ import type { CategorySum, MonthTrend } from '../lib/stats';
 import { rupiah, rupiahShort, shortMonth } from '../lib/format';
 import { CategoryIcon } from './icons';
 
-const IN = '#2f7a5b';
-const OUT = '#d4cfc6';
+const IN = 'var(--income)';
+const OUT = 'var(--bar-muted)';
 
 /** Grafik batang pemasukan vs pengeluaran per bulan (CSS murni, tanpa library). */
 export function TrendChart({ data, current }: { data: MonthTrend[]; current: string }) {
@@ -14,7 +14,7 @@ export function TrendChart({ data, current }: { data: MonthTrend[]; current: str
         {data.map((d) => (
           <div className={`g ${d.key === current ? 'current' : ''}`} key={d.key}>
             <div className="bar" title={`Pemasukan ${rupiah(d.income)}`} style={{ height: `${(d.income / max) * 100}%`, background: IN, opacity: d.key === current ? 1 : 0.55 }} />
-            <div className="bar" title={`Pengeluaran ${rupiah(d.expense)}`} style={{ height: `${(d.expense / max) * 100}%`, background: d.key === current ? '#1c1c1e' : OUT }} />
+            <div className="bar" title={`Pengeluaran ${rupiah(d.expense)}`} style={{ height: `${(d.expense / max) * 100}%`, background: d.key === current ? 'var(--ink)' : OUT }} />
           </div>
         ))}
       </div>
@@ -25,7 +25,7 @@ export function TrendChart({ data, current }: { data: MonthTrend[]; current: str
       </div>
       <div className="legend">
         <span><i style={{ background: IN }} />Pemasukan</span>
-        <span><i style={{ background: '#1c1c1e' }} />Pengeluaran</span>
+        <span><i style={{ background: 'var(--ink)' }} />Pengeluaran</span>
         <span className="num" style={{ marginLeft: 'auto' }}>maks {rupiahShort(max)}</span>
       </div>
     </div>

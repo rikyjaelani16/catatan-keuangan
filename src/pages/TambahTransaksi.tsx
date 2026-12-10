@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { MessageCircle, Trash2 } from 'lucide-react';
 import { useFinance } from '../lib/store';
+import { useToast } from '../lib/toast';
 import { formatAmountInput, isValidISODate, parseAmount, toISODate, todayISO } from '../lib/format';
 import { back } from '../lib/router';
 import { Field, Segmented } from '../components/ui';
@@ -9,6 +10,7 @@ import type { TxType } from '../lib/types';
 
 export function TambahTransaksi({ id }: { id?: string }) {
   const { data, addTransaction, updateTransaction, deleteTransaction } = useFinance();
+  const toast = useToast();
   const existing = id ? data.transactions.find((t) => t.id === id) : undefined;
 
   const [type, setType] = useState<TxType>(existing?.type ?? 'pengeluaran');
@@ -24,18 +26,20 @@ export function TambahTransaksi({ id }: { id?: string }) {
   const save = (e: React.FormEvent) => {
     e.preventDefault();
     const n = parseAmount(amount);
-    if (!n) return alert('Masukkan jumlah uang.');
-    if (!categoryId || !cats.some((c) => c.id === categoryId)) return alert('Pilih kategori.');
-    if (!isValidISODate(date)) return alert('Tanggal tidak valid.');
+    if (!n) return toast('Masukkan jumlah uang.', 'error');
+    if (!categoryId || !cats.some((c) => c.id === categoryId)) return toast('Pilih kategori.', 'error');
+    if (!isValidISODate(date)) return toast('Tanggal tidak valid.', 'error');
     const payload = { type, amount: n, categoryId, note: note.trim(), date };
     if (existing) updateTransaction(existing.id, payload);
     else addTransaction(payload);
+    toast(existing ? 'Perubahan disimpan' : 'Transaksi dicatat');
     back();
   };
 
   const remove = () => {
     if (existing && confirm('Hapus transaksi ini? Tindakan ini tidak bisa dibatalkan.')) {
       deleteTransaction(existing.id);
+      toast('Transaksi dihapus');
       back();
     }
   };

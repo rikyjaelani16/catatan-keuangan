@@ -22,7 +22,7 @@ function rateLimit(limit = 30) {
   };
 }
 
-export function createApp({ db, send, env = process.env }) {
+export function createApp({ db, send, env = process.env, outbox = null }) {
   const app = express();
   app.use(express.json({ limit: '200kb' }));
 
@@ -42,6 +42,13 @@ export function createApp({ db, send, env = process.env }) {
   });
   const tz = env.TZ || 'Asia/Jakarta';
   const allowed = (env.ALLOWED_PHONES || '').split(',').map((p) => p.trim()).filter(Boolean).map(normalizePhone);
+
+  // Hanya untuk tes end-to-end: lihat & kosongkan pesan yang "terkirim" (WA_PROVIDER=memory).
+  if ((env.WA_PROVIDER || '').toLowerCase() === 'memory' && outbox) {
+    app.get('/test/outbox', (_req, res) => res.json(outbox));
+    app.delete('/test/outbox', (_req, res) => { outbox.length = 0; res.json({ ok: true }); });
+    app.get('/test/devices', (_req, res) => res.json(db.state.devices));
+  }
 
   app.get('/health', (_req, res) => res.json({ ok: true, provider: env.WA_PROVIDER || 'console', time: nowIn(tz) }));
 

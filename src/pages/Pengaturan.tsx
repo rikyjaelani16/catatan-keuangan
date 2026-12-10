@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronRight, Download, Send, Tags, Trash2, Upload } from 'lucide-react';
+import { ChevronRight, Download, KeyRound, Lock, Send, Tags, Trash2, Upload } from 'lucide-react';
+import { useAuth } from '../lib/auth';
+import { changePin, isValidPin } from '../lib/vault';
 import { useFinance } from '../lib/store';
+import { useToast } from '../lib/toast';
 import { isValidTime, todayISO } from '../lib/format';
 import { sendSummaryNow, sendTest } from '../lib/wa';
 import { go } from '../lib/router';
@@ -9,6 +12,24 @@ import type { AppData, WaSettings } from '../lib/types';
 
 export function Pengaturan() {
   const { data, updateWa, importData, resetAll, waStatus } = useFinance();
+  const toast = useToast();
+  const { lock } = useAuth();
+  const [pinForm, setPinForm] = useState<{ old: string; next: string } | null>(null);
+
+  const submitPin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pinForm) return;
+    if (!isValidPin(pinForm.next)) return toast('PIN baru harus 6 angka', 'error');
+    setBusy(true);
+    try {
+      if (await changePin(pinForm.old, pinForm.next)) {
+        setPinForm(null);
+        toast('PIN berhasil diganti');
+      } else toast('PIN lama salah', 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
   const [form, setForm] = useState<WaSettings>(data.wa);
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -28,20 +49,20 @@ export function Pengaturan() {
   const save = (e: React.FormEvent) => {
     e.preventDefault();
     const err = validate();
-    if (err) return alert(err);
+    if (err) return toast(err, 'error');
     updateWa({ ...form, phone: cleanPhone(form.phone) });
-    alert('Pengaturan disimpan dan disinkronkan ke server.');
+    toast('Pengaturan disimpan');
   };
 
   const run = async (fn: () => Promise<unknown>, okMsg: string) => {
     const err = validate(true);
-    if (err) return alert(err);
+    if (err) return toast(err, 'error');
     setBusy(true);
     try {
       await fn();
-      alert(okMsg);
+      toast(okMsg);
     } catch (e: any) {
-      alert(`Gagal: ${e?.message ?? e}`);
+      toast(`Gagal: ${e?.message ?? e}`, 'error');
     } finally {
       setBusy(false);
     }
@@ -62,9 +83,9 @@ export function Pengaturan() {
       if (!Array.isArray(parsed.transactions) || !Array.isArray(parsed.categories)) throw new Error('Format file tidak dikenali');
       if (!confirm(`${parsed.transactions.length} transaksi akan menggantikan data sekarang. Lanjutkan?`)) return;
       importData({ ...parsed, wa: { ...data.wa, ...parsed.wa, apiKey: data.wa.apiKey } });
-      alert('Data berhasil diimpor.');
+      toast('Data berhasil diimpor.');
     } catch (e: any) {
-      alert(`Gagal impor: ${e?.message ?? 'file tidak valid'}`);
+      toast(`Gagal impor: ${e?.message ?? 'file tidak valid'}`, 'error');
     } finally {
       if (fileRef.current) fileRef.current.value = '';
     }
@@ -114,6 +135,24 @@ export function Pengaturan() {
           </div>
         </form>
       </Card>
+
+      <div className="section-label">Keamanan</div>
+      <div className="card flush">
+        <button className="menu-row" onClick={() => setPinForm(pinForm ? null : { old: '', next: '' })}>
+          <KeyRound size={18} className="ic" /><span className="t">Ganti PIN</span><ChevronRight size={18} color="var(--muted)" style={{ transform: pinForm ? 'rotate(90deg)' : undefined, transition: 'transform .2s' }} />
+        </button>
+        {pinForm && (
+          <form onSubmit={submitPin} style={{ padding: '4px 0 16px' }}>
+            <Field label="PIN lama" type="password" inputMode="numeric" maxLength={6} autoComplete="current-password" value={pinForm.old} onChange={(e) => setPinForm({ ...pinForm, old: e.target.value.replace(/\D/g, '') })} />
+            <Field label="PIN baru (6 angka)" type="password" inputMode="numeric" maxLength={6} autoComplete="new-password" value={pinForm.next} onChange={(e) => setPinForm({ ...pinForm, next: e.target.value.replace(/\D/g, '') })} />
+            <button className="btn" type="submit" disabled={busy}>Simpan PIN baru</button>
+          </form>
+        )}
+        <button className="menu-row" onClick={lock}>
+          <Lock size={18} className="ic" /><span className="t">Kunci sekarang</span>
+        </button>
+      </div>
+      <p className="small" style={{ margin: '0 4px' }}>Aplikasi terkunci otomatis setelah 5 menit tidak dibuka.</p>
 
       <div className="section-label">Data</div>
       <div className="card flush">

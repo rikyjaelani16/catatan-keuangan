@@ -78,8 +78,15 @@ export function MonthSwitcher({ value, onChange }: { value: string; onChange: (k
   );
 }
 
-export function Empty({ text }: { text: string }) {
-  return <div className="empty">{text}</div>;
+export function Empty({ text, title, icon: Icon }: { text: string; title?: string; icon?: React.ComponentType<{ size?: number }> }) {
+  if (!Icon && !title) return <div className="empty">{text}</div>;
+  return (
+    <div className="empty-state">
+      {Icon && <div className="ei"><Icon size={22} /></div>}
+      {title && <strong>{title}</strong>}
+      <span>{text}</span>
+    </div>
+  );
 }
 
 export const pctColor = (r: number) => (r >= 1 ? 'var(--expense)' : r >= 0.8 ? 'var(--warn)' : 'var(--muted)');

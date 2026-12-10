@@ -1,13 +1,12 @@
 import type { AppData } from './types';
 import { createDefaultData, DEFAULT_CATEGORIES, DEFAULT_WA } from './defaults';
+import { readData, removeData, writeData } from './vault';
 
-const KEY = 'catatan-keuangan:v1';
-
-/** Data disimpan di localStorage browser (tetap ada saat offline / setelah aplikasi ditutup). */
+/** Data disimpan terenkripsi (lihat vault.ts) di localStorage browser. */
 export async function loadData(): Promise<AppData> {
+  const raw = await readData();
+  if (!raw) return createDefaultData();
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return createDefaultData();
     const parsed = JSON.parse(raw) as Partial<AppData>;
     // migrasi: kategori bawaan versi lama memakai emoji, ganti ke ikon & warna baru
     const categories = (parsed.categories ?? DEFAULT_CATEGORIES).map((c) => {
@@ -21,9 +20,9 @@ export async function loadData(): Promise<AppData> {
 }
 
 export async function saveData(data: AppData): Promise<void> {
-  localStorage.setItem(KEY, JSON.stringify(data));
+  await writeData(JSON.stringify(data));
 }
 
 export async function clearData(): Promise<void> {
-  localStorage.removeItem(KEY);
+  removeData();
 }

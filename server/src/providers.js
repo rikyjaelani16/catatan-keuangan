@@ -1,5 +1,8 @@
 import { normalizePhone } from './format.js';
 
+/** Kotak keluar untuk WA_PROVIDER=memory (dipakai tes end-to-end, pesan tidak benar-benar dikirim). */
+export const outbox = [];
+
 /** Kirim pesan teks WhatsApp lewat penyedia yang dipilih di WA_PROVIDER. */
 export async function sendWhatsApp(phone, message, env = process.env) {
   const to = normalizePhone(phone);
@@ -7,6 +10,10 @@ export async function sendWhatsApp(phone, message, env = process.env) {
   const provider = (env.WA_PROVIDER || 'console').toLowerCase();
   if (provider === 'fonnte') return sendFonnte(to, message, env);
   if (provider === 'cloud') return sendCloud(to, message, env);
+  if (provider === 'memory') {
+    outbox.push({ to, message, at: new Date().toISOString() });
+    return { provider: 'memory', to };
+  }
   console.log(`[WA:console] ke ${to}:\n${message}\n`);
   return { provider: 'console', to };
 }

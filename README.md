@@ -6,6 +6,8 @@ Notifikasi WhatsApp dikirim lewat backend kecil di folder [`server/`](server/).
 
 ## Fitur
 
+- **Login PIN 6 angka**: data keuangan disimpan **terenkripsi** (AES-GCM, kunci diturunkan dari PIN dengan PBKDF2). Terkunci otomatis setelah 5 menit di latar belakang, batas 5 percobaan lalu jeda 30 detik, bisa ganti PIN atau reset bila lupa (data terhapus).
+- **Mode gelap** otomatis mengikuti pengaturan HP
 - Catat **pemasukan & pengeluaran** (nominal, kategori, catatan, tanggal), ubah & hapus
 - **Saldo total** dan ringkasan bulan berjalan di Beranda
 - **Daftar transaksi** per bulan: filter masuk/keluar, pencarian, dikelompokkan per hari
@@ -22,7 +24,7 @@ Notifikasi WhatsApp dikirim lewat backend kecil di folder [`server/`](server/).
   - laporan bulanan otomatis tiap tanggal 1 jam 08:00
   - tombol "Kirim tes" dan "Ringkasan sekarang"
 
-Data keuangan disimpan di `localStorage` browser. Server hanya menerima ringkasan
+Data keuangan disimpan terenkripsi di `localStorage` browser. File ekspor JSON **tidak** terenkripsi, simpan baik-baik. Server hanya menerima ringkasan
 (total & top kategori) untuk menyusun pesan terjadwal, bukan seluruh transaksi.
 
 ## Struktur
@@ -61,6 +63,17 @@ Isi repo tidak memuat data keuangan atau token, jadi aman dibuat public.
 Bisa juga deploy folder `dist/` ke hosting statis lain (Vercel, Netlify, Cloudflare Pages).
 PWA hanya bisa di-*install* bila dibuka lewat **HTTPS** (atau `localhost`).
 Di Android/Chrome pilih menu ⋮ → *Install app*; di iPhone/Safari pilih *Share* → *Add to Home Screen*.
+
+## Tes otomatis
+
+```bash
+npx playwright install chromium   # sekali saja
+npm run test:e2e                  # tes end-to-end: PIN, transaksi, laporan, anggaran, notifikasi WA, PWA
+cd server && npm test             # tes unit server
+```
+
+Tes end-to-end menjalankan aplikasi (build + preview) dan server WA dengan `WA_PROVIDER=memory`,
+jadi pesan WhatsApp diperiksa tanpa benar-benar dikirim. Di GitHub Actions semua tes harus lolos sebelum deploy.
 
 ## Menjalankan server notifikasi WhatsApp
 

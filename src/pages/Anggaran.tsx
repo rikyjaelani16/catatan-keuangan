@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
 import { useFinance } from '../lib/store';
+import { useToast } from '../lib/toast';
 import { budgetStatus } from '../lib/stats';
 import { formatAmountInput, monthKey, monthLabel, parseAmount, rupiah } from '../lib/format';
 import { Card, Empty, Field, ProgressBar, SectionTitle, pctColor } from '../components/ui';
@@ -8,6 +9,7 @@ import { CategoryIcon } from '../components/icons';
 
 export function Anggaran() {
   const { data, setBudget, removeBudget } = useFinance();
+  const toast = useToast();
   const key = monthKey(new Date());
   const status = useMemo(() => budgetStatus(data, key), [data, key]);
   const expenseCats = data.categories.filter((c) => c.type === 'pengeluaran');
@@ -21,8 +23,8 @@ export function Anggaran() {
   const save = (e: React.FormEvent) => {
     e.preventDefault();
     const limit = parseAmount(amount);
-    if (!catId) return alert('Pilih kategori pengeluaran terlebih dahulu.');
-    if (!limit) return alert('Isi batas anggaran bulanan.');
+    if (!catId) return toast('Pilih kategori pengeluaran terlebih dahulu.', 'error');
+    if (!limit) return toast('Isi batas anggaran bulanan.', 'error');
     setBudget({ categoryId: catId, limit });
     setCatId(null);
     setAmount('');

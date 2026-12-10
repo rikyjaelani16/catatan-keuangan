@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { useFinance } from '../lib/store';
+import { useToast } from '../lib/toast';
 import { CATEGORY_COLORS } from '../lib/defaults';
 import { Card, SectionTitle, Segmented } from '../components/ui';
 import { CATEGORY_ICONS, CategoryIcon } from '../components/icons';
@@ -8,6 +9,7 @@ import type { TxType } from '../lib/types';
 
 export function Kategori() {
   const { data, addCategory, deleteCategory } = useFinance();
+  const toast = useToast();
   const [type, setType] = useState<TxType>('pengeluaran');
   const [name, setName] = useState('');
   const [icon, setIcon] = useState('tag');
@@ -16,14 +18,14 @@ export function Kategori() {
 
   const add = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return alert('Isi nama kategori.');
+    if (!name.trim()) return toast('Isi nama kategori.', 'error');
     addCategory({ name: name.trim(), icon, type, color });
     setName('');
   };
 
   const remove = (id: string, label: string) => {
     if (!confirm(`Hapus kategori ${label}?`)) return;
-    if (!deleteCategory(id)) alert('Kategori ini masih dipakai oleh transaksi, jadi tidak bisa dihapus.');
+    if (!deleteCategory(id)) toast('Kategori ini masih dipakai oleh transaksi, jadi tidak bisa dihapus.', 'error');
   };
 
   return (

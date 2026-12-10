@@ -1,5 +1,5 @@
 import type { AppData, Category, Transaction } from './types';
-import { addMonths, monthKey, todayISO } from './format';
+import { addMonths, monthKey, toISODate, todayISO } from './format';
 
 export interface Totals {
   income: number;
@@ -138,4 +138,16 @@ export function buildSnapshot(data: AppData): Snapshot {
     prevMonthExpense: pt.expense,
     prevTopExpenses: top(prevTx),
   };
+}
+
+/** Pengeluaran per hari untuk 7 hari terakhir (hari ini paling kanan). */
+export function last7Days(txs: Transaction[]): { date: string; total: number }[] {
+  const out: { date: string; total: number }[] = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const iso = toISODate(d);
+    out.push({ date: iso, total: txs.filter((t) => t.type === 'pengeluaran' && t.date === iso).reduce((a, t) => a + t.amount, 0) });
+  }
+  return out;
 }

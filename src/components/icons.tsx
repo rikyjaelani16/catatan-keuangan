@@ -15,7 +15,7 @@ export const CATEGORY_ICONS: Record<string, LucideIcon> = {
 export function CategoryIcon({ icon, color, size = 40 }: { icon: string; color: string; size?: number }) {
   const Ico = CATEGORY_ICONS[icon];
   return (
-    <span className="cat-icon" style={{ width: size, height: size, color, background: `color-mix(in srgb, ${color} 12%, white)` }}>
+    <span className="cat-icon" style={{ width: size, height: size, color, background: `color-mix(in srgb, ${color} 14%, var(--surface))` }}>
       {Ico ? <Ico size={size * 0.45} strokeWidth={1.75} /> : <span style={{ fontSize: size * 0.45 }}>{icon}</span>}
     </span>
   );

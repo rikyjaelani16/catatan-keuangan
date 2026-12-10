@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
-import { ArrowDownLeft, ArrowUpRight, ChevronRight, MessageCircle, Plus } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, ChevronRight, MessageCircle, Plus, ReceiptText } from 'lucide-react';
 import { useFinance } from '../lib/store';
-import { balance, budgetStatus, sortTx, totals, txInMonth } from '../lib/stats';
-import { monthKey, monthLabel, rupiah } from '../lib/format';
+import { balance, budgetStatus, last7Days, sortTx, totals, txInMonth } from '../lib/stats';
+import { monthKey, monthLabel, parseISODate, rupiah, todayISO } from '../lib/format';
 import { go } from '../lib/router';
 import { Card, Empty, ProgressBar, SectionTitle, pctColor } from '../components/ui';
 import { TxItem } from '../components/TxItem';
@@ -16,6 +16,11 @@ export function Beranda() {
   const recent = useMemo(() => sortTx(data.transactions).slice(0, 5), [data.transactions]);
   const warnings = budgetStatus(data, key).filter((b) => b.ratio >= 0.8);
   const cat = (id: string) => data.categories.find((c) => c.id === id);
+  const week = useMemo(() => last7Days(data.transactions), [data.transactions]);
+  const weekMax = Math.max(1, ...week.map((d) => d.total));
+  const weekTotal = week.reduce((a, d) => a + d.total, 0);
+  const today = todayISO();
+  const HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
   return (
     <>
@@ -24,23 +29,35 @@ export function Beranda() {
         <div className="value num">{rupiah(saldo)}</div>
       </div>
 
+      <div className="section-label" style={{ marginTop: 0 }}>{monthLabel(key)}</div>
       <div className="flow">
         <div className="card">
           <div className="k">
-            <span className="dot-ic" style={{ background: '#e6f1ec', color: 'var(--income)' }}><ArrowDownLeft size={13} strokeWidth={2.4} /></span>
+            <span className="dot-ic" style={{ background: 'var(--income-soft)', color: 'var(--income)' }}><ArrowDownLeft size={13} strokeWidth={2.4} /></span>
             Pemasukan
           </div>
           <div className="v num">{rupiah(bulanIni.income)}</div>
         </div>
         <div className="card">
           <div className="k">
-            <span className="dot-ic" style={{ background: '#f1eeea', color: 'var(--ink-2)' }}><ArrowUpRight size={13} strokeWidth={2.4} /></span>
+            <span className="dot-ic" style={{ background: 'var(--neutral-soft)', color: 'var(--ink-2)' }}><ArrowUpRight size={13} strokeWidth={2.4} /></span>
             Pengeluaran
           </div>
           <div className="v num">{rupiah(bulanIni.expense)}</div>
         </div>
       </div>
-      <div className="small" style={{ margin: '-4px 4px 16px' }}>{monthLabel(key)}</div>
+
+      <Card className="mt-card">
+        <SectionTitle right={<span className="muted num">{rupiah(weekTotal)}</span>}>Pengeluaran 7 hari</SectionTitle>
+        <div className="week">
+          {week.map((d) => (
+            <div key={d.date} className={`d ${d.date === today ? 'today' : ''}`} title={rupiah(d.total)}>
+              <div className="b" style={{ height: `${Math.max(4, (d.total / weekMax) * 70)}px` }} />
+              <span className="l">{HARI[parseISODate(d.date).getDay()]}</span>
+            </div>
+          ))}
+        </div>
+      </Card>
 
       <button type="button" className={`status-row ${data.wa.enabled ? 'on' : ''}`} onClick={() => go('/pengaturan')}>
         <span className="ic"><MessageCircle size={18} /></span>
@@ -76,7 +93,7 @@ export function Beranda() {
       </div>
       <div className="card flush">
         {recent.length === 0 ? (
-          <Empty text="Belum ada transaksi. Ketuk + untuk mulai mencatat." />
+          <Empty icon={ReceiptText} title="Belum ada transaksi" text="Ketuk tombol + untuk mulai mencatat." />
         ) : (
           recent.map((t) => <TxItem key={t.id} tx={t} category={cat(t.categoryId)} onClick={() => go(`/tambah/${t.id}`)} />)
         )}
