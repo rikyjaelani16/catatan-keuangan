@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ChevronRight, Download, Send, Tags, Trash2, Upload } from 'lucide-react';
 import { useFinance } from '../lib/store';
 import { isValidTime, todayISO } from '../lib/format';
 import { sendSummaryNow, sendTest } from '../lib/wa';
@@ -75,7 +76,7 @@ export function Pengaturan() {
     <>
       <Card>
         <form onSubmit={save}>
-          <SectionTitle>💬 Notifikasi WhatsApp</SectionTitle>
+          <SectionTitle>Notifikasi WhatsApp</SectionTitle>
           <Toggle label="Aktifkan notifikasi WA" checked={form.enabled} onChange={(v) => set('enabled', v)} />
           <Field label="Nomor WhatsApp tujuan" type="tel" inputMode="tel" value={form.phone} onChange={(e) => set('phone', e.target.value)} placeholder="081234567890" />
           <Field
@@ -100,34 +101,40 @@ export function Pengaturan() {
           {form.dailySummary && <Field label="Jam ringkasan" type="time" value={form.dailySummaryTime} onChange={(e) => set('dailySummaryTime', e.target.value)} />}
           <Toggle label="Laporan bulanan (tgl 1, 08:00)" checked={form.monthlySummary} onChange={(v) => set('monthlySummary', v)} />
 
-          {waStatus && <p style={{ color: 'var(--expense)' }}>{waStatus}</p>}
+          {waStatus && <p className="small" style={{ color: 'var(--expense)' }}>{waStatus}</p>}
 
           <button className="btn mt" type="submit">Simpan pengaturan</button>
           <div className="btn-row">
-            <button type="button" className="btn wa" disabled={busy} onClick={() => run(() => sendTest(testForm), 'Pesan tes dikirim. Cek WhatsApp kamu.')}>Kirim tes</button>
-            <button type="button" className="btn outline" disabled={busy} onClick={() => run(() => sendSummaryNow({ ...data, wa: testForm }, 'harian'), 'Ringkasan dikirim ke WhatsApp.')}>
-              Ringkasan sekarang
+            <button type="button" className="btn secondary" disabled={busy} onClick={() => run(() => sendTest(testForm), 'Pesan tes dikirim. Cek WhatsApp kamu.')}>
+              <Send size={15} /> Kirim tes
+            </button>
+            <button type="button" className="btn secondary" disabled={busy} onClick={() => run(() => sendSummaryNow({ ...data, wa: testForm }, 'harian'), 'Ringkasan dikirim ke WhatsApp.')}>
+              Kirim ringkasan
             </button>
           </div>
         </form>
       </Card>
 
-      <Card>
-        <SectionTitle>🗂️ Data</SectionTitle>
-        <button className="btn outline" onClick={() => go('/kategori')}>Kelola kategori</button>
-        <div className="btn-row">
-          <button className="btn outline" onClick={exportData}>Ekspor (JSON)</button>
-          <button className="btn outline" onClick={() => fileRef.current?.click()}>Impor</button>
-        </div>
-        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && importFile(e.target.files[0])} />
+      <div className="section-label">Data</div>
+      <div className="card flush">
+        <button className="menu-row" onClick={() => go('/kategori')}>
+          <Tags size={18} className="ic" /><span className="t">Kelola kategori</span><ChevronRight size={18} color="var(--muted)" />
+        </button>
+        <button className="menu-row" onClick={exportData}>
+          <Download size={18} className="ic" /><span className="t">Ekspor data (JSON)</span>
+        </button>
+        <button className="menu-row" onClick={() => fileRef.current?.click()}>
+          <Upload size={18} className="ic" /><span className="t">Impor data</span>
+        </button>
         <button
-          className="btn danger mt"
+          className="menu-row danger"
           onClick={() => confirm('Hapus semua transaksi, kategori buatan, dan anggaran? Pengaturan WA tetap.') && resetAll()}
         >
-          Hapus semua data
+          <Trash2 size={18} className="ic" /><span className="t">Hapus semua data</span>
         </button>
-        <p className="small">Data tersimpan di browser perangkat ini. Rutin ekspor sebagai cadangan.</p>
-      </Card>
+      </div>
+      <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && importFile(e.target.files[0])} />
+      <p className="small" style={{ margin: '0 4px' }}>Data tersimpan di browser perangkat ini. Ekspor secara berkala sebagai cadangan.</p>
     </>
   );
 }

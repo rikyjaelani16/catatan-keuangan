@@ -1,6 +1,6 @@
 import { monthLabel, rupiah } from './format.js';
 
-const list = (items) => items.map((t, i) => `${i + 1}. ${t.icon} ${t.name}: ${rupiah(t.total)}`).join('\n');
+const list = (items) => items.map((t, i) => `${i + 1}. ${t.name}: ${rupiah(t.total)}`).join('\n');
 
 export function reminderMessage(snapshot, today) {
   const count = snapshot && snapshot.today === today ? snapshot.todayCount : 0;
@@ -24,7 +24,7 @@ export function dailySummaryMessage(s, today) {
     const over = (s.budgets ?? []).filter((b) => b.limit && b.spent / b.limit >= 0.8);
     if (over.length) {
       lines.push('', '⚠️ Anggaran perlu diperhatikan:');
-      for (const b of over) lines.push(`• ${b.icon} ${b.name}: ${Math.round((b.spent / b.limit) * 100)}% (${rupiah(b.spent)}/${rupiah(b.limit)})`);
+      for (const b of over) lines.push(`• ${b.name}: ${Math.round((b.spent / b.limit) * 100)}% (${rupiah(b.spent)}/${rupiah(b.limit)})`);
     }
   }
   lines.push('', `💰 Saldo: *${rupiah(s.balance)}*`);

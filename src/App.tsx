@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { ArrowLeft, ChartColumn, House, List, Settings, Target, type LucideIcon } from 'lucide-react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { useFinance } from './lib/store';
 import { back, useRoute } from './lib/router';
@@ -10,12 +11,12 @@ import { Pengaturan } from './pages/Pengaturan';
 import { TambahTransaksi } from './pages/TambahTransaksi';
 import { Kategori } from './pages/Kategori';
 
-const TABS = [
-  { path: '', label: 'Beranda', icon: '🏠' },
-  { path: 'transaksi', label: 'Transaksi', icon: '📋' },
-  { path: 'laporan', label: 'Laporan', icon: '📊' },
-  { path: 'anggaran', label: 'Anggaran', icon: '🎯' },
-  { path: 'pengaturan', label: 'Pengaturan', icon: '⚙️' },
+const TABS: { path: string; label: string; icon: LucideIcon }[] = [
+  { path: '', label: 'Beranda', icon: House },
+  { path: 'transaksi', label: 'Transaksi', icon: List },
+  { path: 'laporan', label: 'Laporan', icon: ChartColumn },
+  { path: 'anggaran', label: 'Anggaran', icon: Target },
+  { path: 'pengaturan', label: 'Pengaturan', icon: Settings },
 ];
 
 export function App() {
@@ -40,7 +41,7 @@ export function App() {
   const title =
     page === 'tambah' ? (param ? 'Ubah transaksi' : 'Transaksi baru') :
     page === 'kategori' ? 'Kelola kategori' :
-    page === '' ? 'Catatan Keuangan' :
+    page === '' ? 'Ringkasan' :
     TABS.find((t) => t.path === page)?.label ?? 'Catatan Keuangan';
 
   let content;
@@ -57,8 +58,11 @@ export function App() {
   return (
     <div className="app">
       <header className="topbar">
-        {isSub && <button className="iconbtn" aria-label="Kembali" onClick={back}>←</button>}
-        <h1>{title}</h1>
+        {isSub && <button className="iconbtn" aria-label="Kembali" onClick={back}><ArrowLeft size={20} /></button>}
+        <h1>
+          {page === '' && <span className="eyebrow">{greeting()}</span>}
+          {title}
+        </h1>
       </header>
       <main className="page">{content}</main>
 
@@ -67,7 +71,7 @@ export function App() {
           <nav>
             {TABS.map((t) => (
               <a key={t.path} href={`#/${t.path}`} className={page === t.path ? 'active' : ''}>
-                <span className="e">{t.icon}</span>
+                <t.icon size={22} strokeWidth={page === t.path ? 2.1 : 1.7} />
                 {t.label}
               </a>
             ))}
@@ -84,4 +88,9 @@ export function App() {
       )}
     </div>
   );
+}
+
+function greeting() {
+  const h = new Date().getHours();
+  return h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 19 ? 'Selamat sore' : 'Selamat malam';
 }

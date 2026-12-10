@@ -75,7 +75,7 @@ export function transactionMessage(tx: Transaction, cat: Category | undefined, n
   const isIn = tx.type === 'pemasukan';
   return [
     `${isIn ? '🟢 *Pemasukan*' : '🔴 *Pengeluaran*'} tercatat`,
-    `${cat?.icon ?? ''} ${cat?.name ?? 'Tanpa kategori'}: *${rupiah(tx.amount)}*`,
+    `${cat?.name ?? 'Tanpa kategori'}: *${rupiah(tx.amount)}*`,
     tx.note ? `📝 ${tx.note}` : null,
     `📅 ${dateLabel(tx.date)}`,
     '',
@@ -88,8 +88,8 @@ export function transactionMessage(tx: Transaction, cat: Category | undefined, n
 export function budgetMessage(cat: Category, spent: number, limit: number, level: 80 | 100) {
   const pct = Math.round((spent / limit) * 100);
   return level === 100
-    ? `🚨 *Anggaran terlampaui!*\n${cat.icon} ${cat.name}: ${rupiah(spent)} dari ${rupiah(limit)} (${pct}%).\nLebih ${rupiah(spent - limit)} dari batas bulan ini.`
-    : `⚠️ *Anggaran hampir habis*\n${cat.icon} ${cat.name}: ${rupiah(spent)} dari ${rupiah(limit)} (${pct}%).\nSisa ${rupiah(limit - spent)} untuk bulan ini.`;
+    ? `🚨 *Anggaran terlampaui!*\n${cat.name}: ${rupiah(spent)} dari ${rupiah(limit)} (${pct}%).\nLebih ${rupiah(spent - limit)} dari batas bulan ini.`
+    : `⚠️ *Anggaran hampir habis*\n${cat.name}: ${rupiah(spent)} dari ${rupiah(limit)} (${pct}%).\nSisa ${rupiah(limit - spent)} untuk bulan ini.`;
 }
 
 export { canSend };

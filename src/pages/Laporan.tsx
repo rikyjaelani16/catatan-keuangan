@@ -30,8 +30,8 @@ export function Laporan() {
       <Card>
         <div className="stats">
           <Stat label="Pemasukan" value={rupiah(t.income)} cls="income" />
-          <Stat label="Pengeluaran" value={rupiah(t.expense)} cls="expense" />
-          <Stat label="Selisih" value={rupiah(t.net)} cls={t.net >= 0 ? 'income' : 'expense'} />
+          <Stat label="Pengeluaran" value={rupiah(t.expense)} />
+          <Stat label="Selisih" value={rupiah(t.net)} cls={t.net < 0 ? 'expense' : ''} />
           <Stat label="Rata-rata keluar/hari" value={rupiah(avgDaily)} />
           <Stat label="Rasio tabungan" value={`${Math.round(savingRate)}%`} />
           <Stat label="Jumlah transaksi" value={`${monthTx.length}`} />
@@ -39,7 +39,7 @@ export function Laporan() {
       </Card>
       <Card>
         <SectionTitle>Tren 6 bulan</SectionTitle>
-        <TrendChart data={trend} />
+        <TrendChart data={trend} current={month} />
       </Card>
       <Card>
         <SectionTitle>Per kategori</SectionTitle>
@@ -47,8 +47,8 @@ export function Laporan() {
           value={kind}
           onChange={setKind}
           options={[
-            { value: 'pengeluaran', label: 'Pengeluaran', color: 'var(--expense)' },
-            { value: 'pemasukan', label: 'Pemasukan', color: 'var(--income)' },
+            { value: 'pengeluaran', label: 'Pengeluaran' },
+            { value: 'pemasukan', label: 'Pemasukan' },
           ]}
         />
         {breakdown.length ? <CategoryBreakdown items={breakdown} /> : <Empty text="Belum ada data." />}
@@ -61,7 +61,7 @@ function Stat({ label, value, cls = '' }: { label: string; value: string; cls?: 
   return (
     <div>
       <div className="l">{label}</div>
-      <div className={`v ${cls}`}>{value}</div>
+      <div className={`v num ${cls}`}>{value}</div>
     </div>
   );
 }

@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { MessageCircle, Trash2 } from 'lucide-react';
 import { useFinance } from '../lib/store';
 import { formatAmountInput, isValidISODate, parseAmount, toISODate, todayISO } from '../lib/format';
 import { back } from '../lib/router';
 import { Field, Segmented } from '../components/ui';
+import { CategoryIcon } from '../components/icons';
 import type { TxType } from '../lib/types';
 
 export function TambahTransaksi({ id }: { id?: string }) {
@@ -49,16 +51,16 @@ export function TambahTransaksi({ id }: { id?: string }) {
         value={type}
         onChange={(v) => { setType(v); setCategoryId(null); }}
         options={[
-          { value: 'pengeluaran', label: 'Pengeluaran', color: 'var(--expense)' },
-          { value: 'pemasukan', label: 'Pemasukan', color: 'var(--income)' },
+          { value: 'pengeluaran', label: 'Pengeluaran' },
+          { value: 'pemasukan', label: 'Pemasukan' },
         ]}
       />
-      <label className="field">
-        <span>Jumlah (Rp)</span>
+      <label className="amount">
+        <span className="cur">Rp</span>
         <input
-          className="input amount-input"
           inputMode="numeric"
           placeholder="0"
+          aria-label="Jumlah"
           autoFocus={!existing}
           value={amount}
           onChange={(e) => setAmount(formatAmountInput(e.target.value))}
@@ -66,27 +68,18 @@ export function TambahTransaksi({ id }: { id?: string }) {
       </label>
 
       <div className="field"><span>Kategori</span></div>
-      <div className="cat-grid" style={{ marginTop: -8 }}>
-        {cats.map((c) => {
-          const active = c.id === categoryId;
-          return (
-            <button
-              type="button"
-              key={c.id}
-              className="cat"
-              onClick={() => setCategoryId(c.id)}
-              style={active ? { borderColor: c.color, background: c.color + '18' } : undefined}
-            >
-              <span className="e">{c.icon}</span>
-              <span className="t">{c.name}</span>
-            </button>
-          );
-        })}
+      <div className="cat-grid" style={{ marginTop: -10 }}>
+        {cats.map((c) => (
+          <button type="button" key={c.id} className={`cat ${c.id === categoryId ? 'active' : ''}`} onClick={() => setCategoryId(c.id)}>
+            <CategoryIcon icon={c.icon} color={c.color} size={36} />
+            <span className="t">{c.name}</span>
+          </button>
+        ))}
       </div>
 
-      <Field label="Catatan (opsional)" value={note} onChange={(e) => setNote(e.target.value)} placeholder="mis. makan siang bareng tim" />
+      <Field label="Catatan" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Opsional, mis. makan siang bareng tim" />
       <Field label="Tanggal" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-      <div className="chips" style={{ marginTop: -6 }}>
+      <div className="chips" style={{ marginTop: -6, marginBottom: 24 }}>
         {quick.map((d) => (
           <button type="button" key={d.label} className={`chip ${date === d.value ? 'active' : ''}`} onClick={() => setDate(d.value)}>
             {d.label}
@@ -94,10 +87,16 @@ export function TambahTransaksi({ id }: { id?: string }) {
         ))}
       </div>
 
-      <button className="btn" type="submit">{existing ? 'Simpan perubahan' : 'Simpan'}</button>
-      {existing && <button type="button" className="btn danger mt" onClick={remove}>Hapus</button>}
+      <button className="btn" type="submit">{existing ? 'Simpan perubahan' : 'Simpan transaksi'}</button>
+      {existing && (
+        <button type="button" className="btn danger-ghost mt" onClick={remove}>
+          <Trash2 size={16} /> Hapus transaksi
+        </button>
+      )}
       {!existing && data.wa.enabled && data.wa.notifyEachTransaction && (
-        <p className="muted" style={{ textAlign: 'center' }}>💬 Notifikasi akan dikirim ke WhatsApp {data.wa.phone}</p>
+        <p className="small" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 14 }}>
+          <MessageCircle size={13} /> Notifikasi dikirim ke {data.wa.phone}
+        </p>
       )}
     </form>
   );

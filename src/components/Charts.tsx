@@ -1,30 +1,32 @@
 import type { CategorySum, MonthTrend } from '../lib/stats';
 import { rupiah, rupiahShort, shortMonth } from '../lib/format';
+import { CategoryIcon } from './icons';
+
+const IN = '#2f7a5b';
+const OUT = '#d4cfc6';
 
 /** Grafik batang pemasukan vs pengeluaran per bulan (CSS murni, tanpa library). */
-export function TrendChart({ data }: { data: MonthTrend[] }) {
+export function TrendChart({ data, current }: { data: MonthTrend[]; current: string }) {
   const max = Math.max(1, ...data.flatMap((d) => [d.income, d.expense]));
   return (
     <div>
       <div className="chart">
         {data.map((d) => (
-          <div className="g" key={d.key}>
-            <div className="bars">
-              <div className="bar" title={`Pemasukan ${rupiah(d.income)}`} style={{ height: `${(d.income / max) * 100}%`, background: 'var(--income)' }} />
-              <div className="bar" title={`Pengeluaran ${rupiah(d.expense)}`} style={{ height: `${(d.expense / max) * 100}%`, background: 'var(--expense)' }} />
-            </div>
+          <div className={`g ${d.key === current ? 'current' : ''}`} key={d.key}>
+            <div className="bar" title={`Pemasukan ${rupiah(d.income)}`} style={{ height: `${(d.income / max) * 100}%`, background: IN, opacity: d.key === current ? 1 : 0.55 }} />
+            <div className="bar" title={`Pengeluaran ${rupiah(d.expense)}`} style={{ height: `${(d.expense / max) * 100}%`, background: d.key === current ? '#1c1c1e' : OUT }} />
           </div>
         ))}
       </div>
       <div className="chart-x">
         {data.map((d) => (
-          <span key={d.key}>{shortMonth(d.key)}</span>
+          <span key={d.key} className={d.key === current ? 'current' : ''}>{shortMonth(d.key)}</span>
         ))}
       </div>
       <div className="legend">
-        <span><i style={{ background: 'var(--income)' }} />Pemasukan</span>
-        <span><i style={{ background: 'var(--expense)' }} />Pengeluaran</span>
-        <span style={{ marginLeft: 'auto' }}>maks {rupiahShort(max)}</span>
+        <span><i style={{ background: IN }} />Pemasukan</span>
+        <span><i style={{ background: '#1c1c1e' }} />Pengeluaran</span>
+        <span className="num" style={{ marginLeft: 'auto' }}>maks {rupiahShort(max)}</span>
       </div>
     </div>
   );
@@ -40,10 +42,10 @@ export function CategoryBreakdown({ items }: { items: CategorySum[] }) {
       </div>
       {items.map((i) => (
         <div className="cat-row" key={i.category.id}>
-          <span className="dot" style={{ background: i.category.color }} />
-          <span className="n">{i.category.icon} {i.category.name}</span>
-          <span className="p">{Math.round(i.share * 100)}%</span>
-          <span className="a">{rupiah(i.total)}</span>
+          <CategoryIcon icon={i.category.icon} color={i.category.color} size={32} />
+          <span className="n">{i.category.name}</span>
+          <span className="p num">{Math.round(i.share * 100)}%</span>
+          <span className="a num">{rupiah(i.total)}</span>
         </div>
       ))}
     </div>

@@ -1,18 +1,18 @@
 import type { AppData, Category, WaSettings } from './types';
 
 export const DEFAULT_CATEGORIES: Category[] = [
-  { id: 'gaji', name: 'Gaji', icon: '💼', type: 'pemasukan', color: '#16a34a' },
-  { id: 'bonus', name: 'Bonus', icon: '🎁', type: 'pemasukan', color: '#22c55e' },
-  { id: 'usaha', name: 'Usaha', icon: '🏪', type: 'pemasukan', color: '#15803d' },
-  { id: 'lain-masuk', name: 'Lainnya', icon: '➕', type: 'pemasukan', color: '#4ade80' },
-  { id: 'makan', name: 'Makan & Minum', icon: '🍜', type: 'pengeluaran', color: '#f97316' },
-  { id: 'transport', name: 'Transportasi', icon: '🛵', type: 'pengeluaran', color: '#3b82f6' },
-  { id: 'belanja', name: 'Belanja', icon: '🛒', type: 'pengeluaran', color: '#a855f7' },
-  { id: 'tagihan', name: 'Tagihan & Pulsa', icon: '🧾', type: 'pengeluaran', color: '#ef4444' },
-  { id: 'hiburan', name: 'Hiburan', icon: '🎮', type: 'pengeluaran', color: '#ec4899' },
-  { id: 'kesehatan', name: 'Kesehatan', icon: '💊', type: 'pengeluaran', color: '#14b8a6' },
-  { id: 'pendidikan', name: 'Pendidikan', icon: '📚', type: 'pengeluaran', color: '#6366f1' },
-  { id: 'lain-keluar', name: 'Lainnya', icon: '📦', type: 'pengeluaran', color: '#64748b' },
+  { id: 'gaji', name: 'Gaji', icon: 'briefcase', type: 'pemasukan', color: '#3f7d64' },
+  { id: 'bonus', name: 'Bonus', icon: 'gift', type: 'pemasukan', color: '#5b7db1' },
+  { id: 'usaha', name: 'Usaha', icon: 'store', type: 'pemasukan', color: '#b08446' },
+  { id: 'lain-masuk', name: 'Lainnya', icon: 'banknote', type: 'pemasukan', color: '#7a8794' },
+  { id: 'makan', name: 'Makan & Minum', icon: 'utensils', type: 'pengeluaran', color: '#c0714f' },
+  { id: 'transport', name: 'Transportasi', icon: 'bus', type: 'pengeluaran', color: '#5b7db1' },
+  { id: 'belanja', name: 'Belanja', icon: 'bag', type: 'pengeluaran', color: '#8a72b0' },
+  { id: 'tagihan', name: 'Tagihan & Pulsa', icon: 'receipt', type: 'pengeluaran', color: '#b4675f' },
+  { id: 'hiburan', name: 'Hiburan', icon: 'film', type: 'pengeluaran', color: '#a8708f' },
+  { id: 'kesehatan', name: 'Kesehatan', icon: 'health', type: 'pengeluaran', color: '#4f8f86' },
+  { id: 'pendidikan', name: 'Pendidikan', icon: 'school', type: 'pengeluaran', color: '#6a74b0' },
+  { id: 'lain-keluar', name: 'Lainnya', icon: 'package', type: 'pengeluaran', color: '#7a8794' },
 ];
 
 export const DEFAULT_WA: WaSettings = {
@@ -41,6 +41,6 @@ export function createDefaultData(): AppData {
 }
 
 export const CATEGORY_COLORS = [
-  '#ef4444', '#f97316', '#eab308', '#22c55e', '#14b8a6',
-  '#3b82f6', '#6366f1', '#a855f7', '#ec4899', '#64748b',
+  '#c0714f', '#b08446', '#3f7d64', '#4f8f86', '#5b7db1',
+  '#6a74b0', '#8a72b0', '#a8708f', '#b4675f', '#7a8794',
 ];

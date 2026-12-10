@@ -41,7 +41,7 @@ export function byCategory(txs: Transaction[], categories: Category[], type: 'pe
   const sum = [...map.values()].reduce((a, b) => a + b, 0);
   return [...map.entries()]
     .map(([id, total]) => ({
-      category: categories.find((c) => c.id === id) ?? { id, name: 'Tanpa kategori', icon: '❔', type, color: '#94a3b8' },
+      category: categories.find((c) => c.id === id) ?? { id, name: 'Tanpa kategori', icon: 'tag', type, color: '#7a8794' },
       total,
       share: sum ? total / sum : 0,
     }))

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Plus, Search } from 'lucide-react';
 import { useFinance } from '../lib/store';
 import { sortTx, totals, txInMonth } from '../lib/stats';
 import { dateLabel, monthKey, rupiah } from '../lib/format';
@@ -42,31 +43,36 @@ export function Transaksi() {
         onChange={setFilter}
         options={[
           { value: 'semua', label: 'Semua' },
-          { value: 'pemasukan', label: 'Masuk', color: 'var(--income)' },
-          { value: 'pengeluaran', label: 'Keluar', color: 'var(--expense)' },
+          { value: 'pemasukan', label: 'Masuk' },
+          { value: 'pengeluaran', label: 'Keluar' },
         ]}
       />
-      <input className="input" style={{ marginBottom: 10 }} type="search" placeholder="🔍 Cari catatan atau kategori" value={q} onChange={(e) => setQ(e.target.value)} />
+      <div className="search">
+        <Search size={16} />
+        <input className="input" type="search" placeholder="Cari catatan atau kategori" value={q} onChange={(e) => setQ(e.target.value)} />
+      </div>
       <div className="summary">
-        <span className="income">+{rupiah(sum.income)}</span>
-        <span className="expense">-{rupiah(sum.expense)}</span>
-        <span>= {rupiah(sum.net)}</span>
+        <div><div className="k">Masuk</div><div className="v num income">{rupiah(sum.income)}</div></div>
+        <div><div className="k">Keluar</div><div className="v num">{rupiah(sum.expense)}</div></div>
+        <div><div className="k">Selisih</div><div className={`v num ${sum.net < 0 ? 'expense' : ''}`}>{rupiah(sum.net)}</div></div>
       </div>
       {groups.length === 0 && <Empty text="Tidak ada transaksi di bulan ini." />}
       {groups.map((g) => (
         <section key={g.date}>
           <div className="day-head">
             <span>{dateLabel(g.date)}</span>
-            <span className={g.net >= 0 ? 'income' : 'expense'}>{rupiah(g.net)}</span>
+            <span className="num" style={{ textTransform: 'none' }}>{g.net >= 0 ? '+' : '−'}{rupiah(Math.abs(g.net))}</span>
           </div>
-          <div className="card" style={{ padding: '2px 14px', marginBottom: 6 }}>
+          <div className="card flush" style={{ marginBottom: 0 }}>
             {g.items.map((t) => (
               <TxItem key={t.id} tx={t} category={cat(t.categoryId)} onClick={() => go(`/tambah/${t.id}`)} />
             ))}
           </div>
         </section>
       ))}
-      <button className="fab" aria-label="Tambah transaksi" onClick={() => go('/tambah')}>+</button>
+      <button className="fab" aria-label="Tambah transaksi" onClick={() => go('/tambah')}>
+        <Plus size={24} strokeWidth={2.2} />
+      </button>
     </>
   );
 }
