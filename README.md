@@ -49,7 +49,16 @@ npm run build      # hasil di dist/
 npm run preview    # coba hasil build, termasuk service worker
 ```
 
-Deploy folder `dist/` ke hosting statis apa saja (Vercel, Netlify, Cloudflare Pages, GitHub Pages).
+### Deploy ke GitHub Pages (otomatis)
+
+Workflow `.github/workflows/deploy.yml` membangun dan men-deploy aplikasi setiap ada push ke `main`.
+Aktifkan sekali di **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+Alamatnya: `https://<username>.github.io/<nama-repo>/`.
+
+GitHub Pages untuk repo **private** butuh akun GitHub Pro/Team; di akun gratis repo harus public.
+Isi repo tidak memuat data keuangan atau token, jadi aman dibuat public.
+
+Bisa juga deploy folder `dist/` ke hosting statis lain (Vercel, Netlify, Cloudflare Pages).
 PWA hanya bisa di-*install* bila dibuka lewat **HTTPS** (atau `localhost`).
 Di Android/Chrome pilih menu ⋮ → *Install app*; di iPhone/Safari pilih *Share* → *Add to Home Screen*.
 
