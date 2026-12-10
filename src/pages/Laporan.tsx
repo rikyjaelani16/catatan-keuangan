@@ -51,7 +51,7 @@ export function Laporan() {
             { value: 'pemasukan', label: 'Pemasukan' },
           ]}
         />
-        {breakdown.length ? <CategoryBreakdown items={breakdown} /> : <Empty text="Belum ada data." />}
+        {breakdown.length ? <CategoryBreakdown items={breakdown} label={kind === 'pengeluaran' ? 'Total keluar' : 'Total masuk'} /> : <Empty text="Belum ada data." />}
       </Card>
     </>
   );

@@ -1,8 +1,8 @@
-import { useEffect } from 'react';
-import { ArrowLeft, ChartColumn, House, List, Settings, Target, type LucideIcon } from 'lucide-react';
+import { Fragment, useEffect } from 'react';
+import { ArrowLeft, ChartColumn, House, List, Plus, Settings, Target, type LucideIcon } from 'lucide-react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { useFinance } from './lib/store';
-import { back, useRoute } from './lib/router';
+import { back, go, useRoute } from './lib/router';
 import { Beranda } from './pages/Beranda';
 import { Transaksi } from './pages/Transaksi';
 import { Laporan } from './pages/Laporan';
@@ -16,7 +16,6 @@ const TABS: { path: string; label: string; icon: LucideIcon }[] = [
   { path: 'transaksi', label: 'Transaksi', icon: List },
   { path: 'laporan', label: 'Laporan', icon: ChartColumn },
   { path: 'anggaran', label: 'Anggaran', icon: Target },
-  { path: 'pengaturan', label: 'Pengaturan', icon: Settings },
 ];
 
 export function App() {
@@ -42,6 +41,7 @@ export function App() {
     page === 'tambah' ? (param ? 'Ubah transaksi' : 'Transaksi baru') :
     page === 'kategori' ? 'Kelola kategori' :
     page === '' ? 'Ringkasan' :
+    page === 'pengaturan' ? 'Pengaturan' :
     TABS.find((t) => t.path === page)?.label ?? 'Catatan Keuangan';
 
   let content;
@@ -63,17 +63,30 @@ export function App() {
           {page === '' && <span className="eyebrow">{greeting()}</span>}
           {title}
         </h1>
+        {!isSub && page !== 'pengaturan' && (
+          <a className="iconbtn round" href="#/pengaturan" aria-label="Pengaturan"><Settings size={19} strokeWidth={1.8} /></a>
+        )}
+        {page === 'pengaturan' && (
+          <a className="iconbtn round" href="#/" aria-label="Tutup pengaturan"><House size={19} strokeWidth={1.8} /></a>
+        )}
       </header>
       <main className="page">{content}</main>
 
       {!isSub && (
         <footer className="tabbar">
           <nav>
-            {TABS.map((t) => (
-              <a key={t.path} href={`#/${t.path}`} className={page === t.path ? 'active' : ''}>
-                <t.icon size={22} strokeWidth={page === t.path ? 2.1 : 1.7} />
-                {t.label}
-              </a>
+            {TABS.map((t, i) => (
+              <Fragment key={t.path}>
+                {i === 2 && (
+                  <button type="button" className="tab-add" aria-label="Tambah transaksi" onClick={() => go('/tambah')}>
+                    <Plus size={24} strokeWidth={2.3} />
+                  </button>
+                )}
+                <a href={`#/${t.path}`} className={page === t.path ? 'active' : ''}>
+                  <t.icon size={21} strokeWidth={page === t.path ? 2.1 : 1.7} />
+                  <span>{t.label}</span>
+                </a>
+              </Fragment>
             ))}
           </nav>
         </footer>

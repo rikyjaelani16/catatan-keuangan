@@ -1,5 +1,6 @@
-import { useMemo } from 'react';
-import { ArrowDownLeft, ArrowUpRight, ChevronRight, MessageCircle, Plus, ReceiptText } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ArrowDownLeft, ArrowUpRight, ChevronRight, Eye, EyeOff, MessageCircle, ReceiptText } from 'lucide-react';
+import { useCountUp } from '../lib/useCountUp';
 import { useFinance } from '../lib/store';
 import { balance, budgetStatus, last7Days, sortTx, totals, txInMonth } from '../lib/stats';
 import { monthKey, monthLabel, parseISODate, rupiah, todayISO } from '../lib/format';
@@ -21,31 +22,37 @@ export function Beranda() {
   const weekTotal = week.reduce((a, d) => a + d.total, 0);
   const today = todayISO();
   const HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+  const shownSaldo = useCountUp(saldo);
+  const [hidden, setHidden] = useState(() => localStorage.getItem('catatan-keuangan:hide') === '1');
+  const toggleHidden = () => {
+    localStorage.setItem('catatan-keuangan:hide', hidden ? '0' : '1');
+    setHidden(!hidden);
+  };
 
   return (
     <>
-      <div className="balance">
-        <div className="label">Saldo total</div>
-        <div className="value num">{rupiah(saldo)}</div>
-      </div>
-
-      <div className="section-label" style={{ marginTop: 0 }}>{monthLabel(key)}</div>
-      <div className="flow">
-        <div className="card">
-          <div className="k">
-            <span className="dot-ic" style={{ background: 'var(--income-soft)', color: 'var(--income)' }}><ArrowDownLeft size={13} strokeWidth={2.4} /></span>
-            Pemasukan
-          </div>
-          <div className="v num">{rupiah(bulanIni.income)}</div>
+      <section className="hero">
+        <div className="hero-top">
+          <span className="hero-label">Saldo total</span>
+          <button type="button" className="hero-eye" aria-label={hidden ? 'Tampilkan saldo' : 'Sembunyikan saldo'} onClick={toggleHidden}>
+            {hidden ? <EyeOff size={17} /> : <Eye size={17} />}
+          </button>
         </div>
-        <div className="card">
-          <div className="k">
-            <span className="dot-ic" style={{ background: 'var(--neutral-soft)', color: 'var(--ink-2)' }}><ArrowUpRight size={13} strokeWidth={2.4} /></span>
-            Pengeluaran
-          </div>
-          <div className="v num">{rupiah(bulanIni.expense)}</div>
+        <div className="balance">
+          <div className={`value num ${hidden ? 'masked' : ''}`}>{hidden ? 'Rp•••••••' : rupiah(shownSaldo)}</div>
         </div>
-      </div>
+        <div className="hero-month">{monthLabel(key)}</div>
+        <div className="flow">
+          <div>
+            <div className="k"><span className="dot-ic in"><ArrowDownLeft size={13} strokeWidth={2.4} /></span>Pemasukan</div>
+            <div className="v num">{hidden ? '•••••' : rupiah(bulanIni.income)}</div>
+          </div>
+          <div>
+            <div className="k"><span className="dot-ic out"><ArrowUpRight size={13} strokeWidth={2.4} /></span>Pengeluaran</div>
+            <div className="v num">{hidden ? '•••••' : rupiah(bulanIni.expense)}</div>
+          </div>
+        </div>
+      </section>
 
       <Card className="mt-card">
         <SectionTitle right={<span className="muted num">{rupiah(weekTotal)}</span>}>Pengeluaran 7 hari</SectionTitle>
@@ -98,8 +105,6 @@ export function Beranda() {
           recent.map((t) => <TxItem key={t.id} tx={t} category={cat(t.categoryId)} onClick={() => go(`/tambah/${t.id}`)} />)
         )}
       </div>
-
-      <button className="fab" aria-label="Tambah transaksi" onClick={() => go('/tambah')}><Plus size={24} strokeWidth={2.2} /></button>
     </>
   );
 }

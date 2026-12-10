@@ -33,7 +33,8 @@ export async function addTransaction(
 }
 
 export async function goTab(page: Page, name: 'Beranda' | 'Transaksi' | 'Laporan' | 'Anggaran' | 'Pengaturan') {
-  await page.locator('.tabbar').getByRole('link', { name }).click();
+  if (name === 'Pengaturan') await page.getByRole('link', { name: 'Pengaturan', exact: true }).click();
+  else await page.locator('.tabbar').getByRole('link', { name }).click();
 }
 
 export async function outbox(page: Page): Promise<{ to: string; message: string }[]> {

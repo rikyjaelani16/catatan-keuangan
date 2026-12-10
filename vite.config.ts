@@ -31,7 +31,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png}'],
+        globPatterns: ['**/*.{js,css,html,svg,png}', '**/inter-latin-wght-normal*.woff2'],
         navigateFallback: `${base}index.html`,
       },
     }),

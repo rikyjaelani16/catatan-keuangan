@@ -32,13 +32,39 @@ export function TrendChart({ data, current }: { data: MonthTrend[]; current: str
   );
 }
 
-export function CategoryBreakdown({ items }: { items: CategorySum[] }) {
+/** Donat komposisi per kategori + daftar. */
+export function CategoryBreakdown({ items, label }: { items: CategorySum[]; label: string }) {
+  const total = items.reduce((a, i) => a + i.total, 0);
+  const R = 52;
+  const C = 2 * Math.PI * R;
+  const GAP = items.length > 1 ? 2.5 : 0;
+  let offset = 0;
   return (
     <div>
-      <div className="stack">
-        {items.map((i) => (
-          <div key={i.category.id} style={{ flex: i.share, background: i.category.color }} title={i.category.name} />
-        ))}
+      <div className="donut">
+        <svg viewBox="0 0 140 140" width="168" height="168" role="img" aria-label={`Komposisi ${label}`}>
+          <circle cx="70" cy="70" r={R} fill="none" stroke="var(--line-2)" strokeWidth="16" />
+          {items.map((i) => {
+            const len = Math.max(0, i.share * C - GAP);
+            const el = (
+              <circle
+                key={i.category.id}
+                cx="70" cy="70" r={R} fill="none"
+                stroke={i.category.color} strokeWidth="16" strokeLinecap="butt"
+                strokeDasharray={`${len} ${C - len}`}
+                strokeDashoffset={-offset}
+                transform="rotate(-90 70 70)"
+                className="donut-seg"
+              />
+            );
+            offset += i.share * C;
+            return el;
+          })}
+        </svg>
+        <div className="donut-center">
+          <span className="small">{label}</span>
+          <strong className="num">{rupiahShort(total)}</strong>
+        </div>
       </div>
       {items.map((i) => (
         <div className="cat-row" key={i.category.id}>

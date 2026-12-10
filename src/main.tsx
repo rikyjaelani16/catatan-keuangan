@@ -5,6 +5,7 @@ import { FinanceProvider } from './lib/store';
 import { AuthProvider, useAuth } from './lib/auth';
 import { ToastProvider } from './lib/toast';
 import { LockScreen } from './pages/LockScreen';
+import '@fontsource-variable/inter';
 import './styles.css';
 
 function Gate() {

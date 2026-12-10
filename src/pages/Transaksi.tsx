@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Inbox, Plus, Search } from 'lucide-react';
+import { Inbox, Search } from 'lucide-react';
 import { useFinance } from '../lib/store';
 import { sortTx, totals, txInMonth } from '../lib/stats';
 import { dateLabel, monthKey, rupiah } from '../lib/format';
@@ -70,9 +70,6 @@ export function Transaksi() {
           </div>
         </section>
       ))}
-      <button className="fab" aria-label="Tambah transaksi" onClick={() => go('/tambah')}>
-        <Plus size={24} strokeWidth={2.2} />
-      </button>
     </>
   );
 }
