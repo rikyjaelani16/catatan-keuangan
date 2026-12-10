@@ -1,0 +1,72 @@
+import { useMemo, useState } from 'react';
+import { useFinance } from '../lib/store';
+import { sortTx, totals, txInMonth } from '../lib/stats';
+import { dateLabel, monthKey, rupiah } from '../lib/format';
+import { go } from '../lib/router';
+import { Empty, MonthSwitcher, Segmented } from '../components/ui';
+import { TxItem } from '../components/TxItem';
+import type { Transaction } from '../lib/types';
+
+type Filter = 'semua' | 'pemasukan' | 'pengeluaran';
+
+export function Transaksi() {
+  const { data } = useFinance();
+  const [month, setMonth] = useState(monthKey(new Date()));
+  const [filter, setFilter] = useState<Filter>('semua');
+  const [q, setQ] = useState('');
+  const cat = (id: string) => data.categories.find((c) => c.id === id);
+
+  const list = useMemo(() => {
+    const query = q.trim().toLowerCase();
+    return sortTx(txInMonth(data.transactions, month)).filter((t) => {
+      if (filter !== 'semua' && t.type !== filter) return false;
+      if (!query) return true;
+      const c = data.categories.find((x) => x.id === t.categoryId);
+      return t.note.toLowerCase().includes(query) || (c?.name.toLowerCase().includes(query) ?? false);
+    });
+  }, [data.transactions, data.categories, month, filter, q]);
+
+  const groups = useMemo(() => {
+    const map = new Map<string, Transaction[]>();
+    for (const t of list) map.set(t.date, [...(map.get(t.date) ?? []), t]);
+    return [...map.entries()].map(([date, items]) => ({ date, items, net: totals(items).net }));
+  }, [list]);
+
+  const sum = totals(list);
+
+  return (
+    <>
+      <MonthSwitcher value={month} onChange={setMonth} />
+      <Segmented<Filter>
+        value={filter}
+        onChange={setFilter}
+        options={[
+          { value: 'semua', label: 'Semua' },
+          { value: 'pemasukan', label: 'Masuk', color: 'var(--income)' },
+          { value: 'pengeluaran', label: 'Keluar', color: 'var(--expense)' },
+        ]}
+      />
+      <input className="input" style={{ marginBottom: 10 }} type="search" placeholder="🔍 Cari catatan atau kategori" value={q} onChange={(e) => setQ(e.target.value)} />
+      <div className="summary">
+        <span className="income">+{rupiah(sum.income)}</span>
+        <span className="expense">-{rupiah(sum.expense)}</span>
+        <span>= {rupiah(sum.net)}</span>
+      </div>
+      {groups.length === 0 && <Empty text="Tidak ada transaksi di bulan ini." />}
+      {groups.map((g) => (
+        <section key={g.date}>
+          <div className="day-head">
+            <span>{dateLabel(g.date)}</span>
+            <span className={g.net >= 0 ? 'income' : 'expense'}>{rupiah(g.net)}</span>
+          </div>
+          <div className="card" style={{ padding: '2px 14px', marginBottom: 6 }}>
+            {g.items.map((t) => (
+              <TxItem key={t.id} tx={t} category={cat(t.categoryId)} onClick={() => go(`/tambah/${t.id}`)} />
+            ))}
+          </div>
+        </section>
+      ))}
+      <button className="fab" aria-label="Tambah transaksi" onClick={() => go('/tambah')}>+</button>
+    </>
+  );
+}

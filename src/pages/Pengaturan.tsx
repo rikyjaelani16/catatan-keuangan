@@ -1,0 +1,133 @@
+import { useEffect, useRef, useState } from 'react';
+import { useFinance } from '../lib/store';
+import { isValidTime, todayISO } from '../lib/format';
+import { sendSummaryNow, sendTest } from '../lib/wa';
+import { go } from '../lib/router';
+import { Card, Field, SectionTitle, Toggle } from '../components/ui';
+import type { AppData, WaSettings } from '../lib/types';
+
+export function Pengaturan() {
+  const { data, updateWa, importData, resetAll, waStatus } = useFinance();
+  const [form, setForm] = useState<WaSettings>(data.wa);
+  const [busy, setBusy] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => setForm(data.wa), [data.wa]);
+
+  const set = <K extends keyof WaSettings>(k: K, v: WaSettings[K]) => setForm((f) => ({ ...f, [k]: v }));
+  const cleanPhone = (p: string) => p.replace(/[\s-]/g, '');
+
+  const validate = (needServer = form.enabled): string | null => {
+    if (needServer && !/^(\+?62|0)8\d{7,12}$/.test(cleanPhone(form.phone))) return 'Nomor WhatsApp tidak valid. Contoh: 081234567890';
+    if (needServer && !/^https?:\/\//.test(form.serverUrl)) return 'URL server harus diawali http:// atau https://';
+    if (!isValidTime(form.dailyReminderTime) || !isValidTime(form.dailySummaryTime)) return 'Format jam tidak valid.';
+    return null;
+  };
+
+  const save = (e: React.FormEvent) => {
+    e.preventDefault();
+    const err = validate();
+    if (err) return alert(err);
+    updateWa({ ...form, phone: cleanPhone(form.phone) });
+    alert('Pengaturan disimpan dan disinkronkan ke server.');
+  };
+
+  const run = async (fn: () => Promise<unknown>, okMsg: string) => {
+    const err = validate(true);
+    if (err) return alert(err);
+    setBusy(true);
+    try {
+      await fn();
+      alert(okMsg);
+    } catch (e: any) {
+      alert(`Gagal: ${e?.message ?? e}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const exportData = () => {
+    const blob = new Blob([JSON.stringify({ ...data, wa: { ...data.wa, apiKey: '' } }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `catatan-keuangan-${todayISO()}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  const importFile = async (file: File) => {
+    try {
+      const parsed = JSON.parse(await file.text()) as AppData;
+      if (!Array.isArray(parsed.transactions) || !Array.isArray(parsed.categories)) throw new Error('Format file tidak dikenali');
+      if (!confirm(`${parsed.transactions.length} transaksi akan menggantikan data sekarang. Lanjutkan?`)) return;
+      importData({ ...parsed, wa: { ...data.wa, ...parsed.wa, apiKey: data.wa.apiKey } });
+      alert('Data berhasil diimpor.');
+    } catch (e: any) {
+      alert(`Gagal impor: ${e?.message ?? 'file tidak valid'}`);
+    } finally {
+      if (fileRef.current) fileRef.current.value = '';
+    }
+  };
+
+  const testForm = { ...form, phone: cleanPhone(form.phone), enabled: true };
+
+  return (
+    <>
+      <Card>
+        <form onSubmit={save}>
+          <SectionTitle>💬 Notifikasi WhatsApp</SectionTitle>
+          <Toggle label="Aktifkan notifikasi WA" checked={form.enabled} onChange={(v) => set('enabled', v)} />
+          <Field label="Nomor WhatsApp tujuan" type="tel" inputMode="tel" value={form.phone} onChange={(e) => set('phone', e.target.value)} placeholder="081234567890" />
+          <Field
+            label="URL server notifikasi"
+            type="url"
+            autoCapitalize="none"
+            value={form.serverUrl}
+            onChange={(e) => set('serverUrl', e.target.value.trim())}
+            placeholder="https://wa-server-kamu.com"
+            hint="Alamat backend di folder server/. Token WhatsApp disimpan di server, bukan di aplikasi."
+          />
+          <Field label="API key aplikasi" type="password" autoComplete="off" value={form.apiKey} onChange={(e) => set('apiKey', e.target.value.trim())} placeholder="sama dengan APP_API_KEY di server" />
+
+          <div className="group-label">Kirim pesan saat</div>
+          <Toggle label="Setiap transaksi baru dicatat" checked={form.notifyEachTransaction} onChange={(v) => set('notifyEachTransaction', v)} />
+          <Toggle label="Anggaran mencapai 80% / 100%" checked={form.budgetAlert} onChange={(v) => set('budgetAlert', v)} />
+
+          <div className="group-label">Terjadwal (dikirim oleh server)</div>
+          <Toggle label="Pengingat harian mencatat" checked={form.dailyReminder} onChange={(v) => set('dailyReminder', v)} />
+          {form.dailyReminder && <Field label="Jam pengingat" type="time" value={form.dailyReminderTime} onChange={(e) => set('dailyReminderTime', e.target.value)} />}
+          <Toggle label="Ringkasan harian" checked={form.dailySummary} onChange={(v) => set('dailySummary', v)} />
+          {form.dailySummary && <Field label="Jam ringkasan" type="time" value={form.dailySummaryTime} onChange={(e) => set('dailySummaryTime', e.target.value)} />}
+          <Toggle label="Laporan bulanan (tgl 1, 08:00)" checked={form.monthlySummary} onChange={(v) => set('monthlySummary', v)} />
+
+          {waStatus && <p style={{ color: 'var(--expense)' }}>{waStatus}</p>}
+
+          <button className="btn mt" type="submit">Simpan pengaturan</button>
+          <div className="btn-row">
+            <button type="button" className="btn wa" disabled={busy} onClick={() => run(() => sendTest(testForm), 'Pesan tes dikirim. Cek WhatsApp kamu.')}>Kirim tes</button>
+            <button type="button" className="btn outline" disabled={busy} onClick={() => run(() => sendSummaryNow({ ...data, wa: testForm }, 'harian'), 'Ringkasan dikirim ke WhatsApp.')}>
+              Ringkasan sekarang
+            </button>
+          </div>
+        </form>
+      </Card>
+
+      <Card>
+        <SectionTitle>🗂️ Data</SectionTitle>
+        <button className="btn outline" onClick={() => go('/kategori')}>Kelola kategori</button>
+        <div className="btn-row">
+          <button className="btn outline" onClick={exportData}>Ekspor (JSON)</button>
+          <button className="btn outline" onClick={() => fileRef.current?.click()}>Impor</button>
+        </div>
+        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && importFile(e.target.files[0])} />
+        <button
+          className="btn danger mt"
+          onClick={() => confirm('Hapus semua transaksi, kategori buatan, dan anggaran? Pengaturan WA tetap.') && resetAll()}
+        >
+          Hapus semua data
+        </button>
+        <p className="small">Data tersimpan di browser perangkat ini. Rutin ekspor sebagai cadangan.</p>
+      </Card>
+    </>
+  );
+}
